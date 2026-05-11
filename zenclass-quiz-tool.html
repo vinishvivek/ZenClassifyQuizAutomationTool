@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZenClass Quiz Automator</title>
+<style>
+  :root {
+    --bg: #0f0f11;
+    --surface: #1a1a1f;
+    --surface2: #222228;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #f0eee8;
+    --muted: #888780;
+    --accent: #5DCAA5;
+    --accent-dim: rgba(93,202,165,0.12);
+    --accent-border: rgba(93,202,165,0.3);
+    --danger: #E24B4A;
+    --danger-dim: rgba(226,75,74,0.12);
+    --amber: #EF9F27;
+    --amber-dim: rgba(239,159,39,0.1);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --mono: 'Fira Code', 'Courier New', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+  .container { max-width: 860px; margin: 0 auto; }
+
+  header { margin-bottom: 2.5rem; }
+  .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 0.5rem; }
+  .logo-icon {
+    width: 36px; height: 36px; background: var(--accent-dim);
+    border: 1px solid var(--accent-border); border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  h1 { font-size: 22px; font-weight: 600; color: var(--text); }
+  .subtitle { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+  .tabs { display: flex; gap: 4px; margin-bottom: 1.5rem; background: var(--surface); border-radius: var(--radius); padding: 4px; border: 1px solid var(--border); }
+  .tab {
+    flex: 1; padding: 8px 16px; border: none; background: transparent;
+    color: var(--muted); border-radius: 7px; cursor: pointer;
+    font-size: 14px; font-weight: 500; transition: all 0.15s;
+  }
+  .tab.active { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .card-title { font-size: 15px; font-weight: 500; }
+  .card-subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 6px; }
+  input[type="text"], textarea, select {
+    width: 100%; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text); font-size: 14px; padding: 8px 12px;
+    font-family: inherit; transition: border 0.15s; outline: none;
+  }
+  input[type="text"]:focus, textarea:focus { border-color: var(--accent-border); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .btn {
+    padding: 8px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border2);
+    cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.15s; font-family: inherit;
+  }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #0a2a20; }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-ghost { background: transparent; color: var(--muted); }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+  .btn-danger { background: var(--danger-dim); border-color: transparent; color: var(--danger); }
+  .btn-danger:hover { background: rgba(226,75,74,0.2); }
+  .btn-amber { background: var(--amber-dim); border-color: transparent; color: var(--amber); }
+  .btn-amber:hover { background: rgba(239,159,39,0.18); }
+
+  .q-list { display: flex; flex-direction: column; gap: 10px; }
+  .q-item {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1rem; position: relative;
+  }
+  .q-item-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .q-num { font-size: 11px; color: var(--accent); font-weight: 600; letter-spacing: 0.05em; flex-shrink: 0; padding-top: 2px; }
+  .q-text { font-size: 14px; font-weight: 500; flex: 1; }
+  .q-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .q-options { display: flex; flex-direction: column; gap: 6px; }
+  .opt-row { display: flex; align-items: center; gap: 8px; }
+  .correct-badge {
+    font-size: 10px; background: var(--accent-dim); color: var(--accent);
+    border: 1px solid var(--accent-border); border-radius: 4px;
+    padding: 2px 6px; font-weight: 600; letter-spacing: 0.04em; flex-shrink: 0;
+  }
+  .opt-text { font-size: 13px; color: var(--muted); }
+  .correct .opt-text { color: var(--text); }
+
+  .add-q-form { border: 1px dashed var(--border2); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
+  .add-q-form.hidden { display: none; }
+  .options-builder { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .opt-builder-row { display: flex; align-items: center; gap: 8px; }
+  .opt-builder-row input[type="text"] { flex: 1; }
+  .opt-builder-row input[type="radio"] { accent-color: var(--accent); width: 16px; height: 16px; flex-shrink: 0; }
+  .correct-label { font-size: 11px; color: var(--muted); }
+
+  .bookmarklet-box {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.25rem;
+  }
+  .bookmarklet-link {
+    display: inline-block; background: var(--amber-dim); border: 1px solid var(--amber);
+    color: var(--amber); border-radius: var(--radius-sm); padding: 10px 20px;
+    font-size: 14px; font-weight: 600; text-decoration: none; margin-bottom: 1rem;
+    cursor: grab;
+  }
+  .bookmarklet-link:hover { background: rgba(239,159,39,0.18); }
+  .code-block {
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    background: #0a0a0d; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 1rem;
+    white-space: pre-wrap; word-break: break-all; max-height: 200px; overflow-y: auto;
+    line-height: 1.6;
+  }
+
+  .steps ol { padding-left: 1.25rem; }
+  .steps li { font-size: 14px; color: var(--muted); margin-bottom: 8px; line-height: 1.6; }
+  .steps li strong { color: var(--text); }
+  .steps .note {
+    background: var(--amber-dim); border: 1px solid rgba(239,159,39,0.2);
+    border-radius: var(--radius-sm); padding: 10px 14px;
+    font-size: 13px; color: var(--amber); margin-top: 1rem;
+  }
+
+  .row { display: flex; gap: 10px; align-items: flex-end; }
+  .row > * { flex: 1; }
+  .row > .shrink { flex: 0 0 auto; }
+
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: 14px; }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.4; }
+
+  .status-bar {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    background: var(--accent-dim); border: 1px solid var(--accent-border);
+    border-radius: var(--radius-sm); font-size: 13px; color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .status-bar.hidden { display: none; }
+  .status-bar.error { background: var(--danger-dim); border-color: rgba(226,75,74,0.3); color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <h1>ZenClass Quiz Automator</h1>
+    </div>
+    <p class="subtitle">Build your question bank, generate a bookmarklet, click it during class — quiz auto-fills instantly. Works in Opera GX and Chrome.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('bank')">📚 Question Bank</button>
+    <button class="tab" onclick="switchTab('bookmarklet')">🔖 Get Bookmarklet</button>
+    <button class="tab" onclick="switchTab('howto')">📖 How to Use</button>
+  </div>
+
+  <!-- QUESTION BANK TAB -->
+  <div class="panel active" id="tab-bank">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Quiz Settings</div>
+          <div class="card-subtitle">These are applied when the bookmarklet runs</div>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Quiz Name</label>
+          <input type="text" id="quizName" placeholder="e.g. Week 3 — Arrays & Loops" value="">
+        </div>
+        <div>
+          <label>Type</label>
+          <select id="quizType">
+            <option value="quiz">Quiz</option>
+            <option value="poll">Poll</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="statusBar" class="status-bar hidden"></div>
+
+    <div class="add-q-form hidden" id="addForm">
+      <label>Question text</label>
+      <textarea id="newQ" placeholder="Type your question here… (paste code snippets on new lines)" style="margin-bottom:12px;min-height:110px;font-family:inherit;line-height:1.6"></textarea>
+      <label>Options <span style="color:var(--muted);font-size:11px">(mark the correct one)</span></label>
+      <div class="options-builder" id="optBuilder">
+        <div class="opt-builder-row"><input type="radio" name="correct" value="0"> <input type="text" placeholder="Option A" class="opt-input"></div>
+        <div class="opt-builder-row"><input type="radio" name="correct" value="1"> <input type="text" placeholder="Option B" class="opt-input"></div>
+        <div class="opt-builder-row"><input type="radio" name="correct" value="2"> <input type="text" placeholder="Option C" class="opt-input"></div>
+        <div class="opt-builder-row"><input type="radio" name="correct" value="3"> <input type="text" placeholder="Option D" class="opt-input"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-primary" onclick="saveQuestion()">Add Question</button>
+        <button class="btn btn-ghost" onclick="cancelAdd()">Cancel</button>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span style="font-size:13px;color:var(--muted)" id="qCount">0 questions</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost" onclick="importQuestions()" title="Import from JSON">⬆ Import</button>
+        <button class="btn btn-ghost" onclick="exportQuestions()" title="Export to JSON">⬇ Export</button>
+        <button class="btn btn-primary" onclick="showAddForm()">+ Add Question</button>
+      </div>
+    </div>
+
+    <div class="q-list" id="qList"></div>
+  </div>
+
+  <!-- BOOKMARKLET TAB -->
+  <div class="panel" id="tab-bookmarklet">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:0.75rem">Your Bookmarklet</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem">This bookmarklet is generated from your current question bank. Every time you update questions, come back here — the link updates automatically.</p>
+      <div class="bookmarklet-box">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px">⬇ Drag this to your bookmarks bar in <strong style="color:var(--text)">Opera GX</strong> or <strong style="color:var(--text)">Chrome</strong>:</p>
+        <a id="bookmarkletLink" class="bookmarklet-link" href="#">⚡ Fill ZenClass Quiz</a>
+        <p style="font-size:12px;color:var(--muted);margin:10px 0 6px">Or copy this code manually into a bookmark URL field:</p>
+        <div class="code-block" id="bookmarkletCode">Add questions in the Question Bank tab first.</div>
+        <button class="btn btn-ghost" style="margin-top:10px" onclick="copyBookmarklet()">📋 Copy to clipboard</button>
+      </div>
+    </div>
+    <div class="card" style="border-color:var(--amber-dim)">
+      <div class="card-title" style="margin-bottom:8px;color:var(--amber)">⚠ Important</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7">The bookmarklet runs with the quiz panel <strong style="color:var(--text)">already open</strong> in ZenClass. Open the Polls & Quizzes panel, select Quiz, then click the bookmarklet. It uses simulated clicks and fills to drive the UI exactly as you would.</p>
+    </div>
+  </div>
+
+  <!-- HOW TO USE TAB -->
+  <div class="panel" id="tab-howto">
+    <div class="card steps">
+      <div class="card-title" style="margin-bottom:1rem">Setup (one-time)</div>
+      <ol>
+        <li><strong>Add your questions</strong> in the Question Bank tab — question text, up to 4 options, mark the correct one.</li>
+        <li>Go to the <strong>Get Bookmarklet</strong> tab and drag the yellow "⚡ Fill ZenClass Quiz" link to your bookmarks bar.<br>
+          <span style="color:var(--accent);font-size:12px">Opera GX:</span> <span style="font-size:12px">View → Show Bookmarks Bar if hidden.</span><br>
+          <span style="color:var(--accent);font-size:12px">Chrome:</span> <span style="font-size:12px">Ctrl+Shift+B (Windows) or Cmd+Shift+B (Mac) to toggle the bar.</span>
+        </li>
+        <li>That's it! The bookmarklet works in both browsers — same link, no difference.</li>
+      </ol>
+    </div>
+    <div class="card steps">
+      <div class="card-title" style="margin-bottom:1rem">Every class session</div>
+      <ol>
+        <li>Join your ZenClass live session.</li>
+        <li>Open <strong>Polls & Quizzes</strong>, select <strong>Quiz</strong>, type a name, and click <strong>Create Quiz</strong> yourself — this lands you on the question editor page.</li>
+        <li>Once you see the <em>"Ask a question"</em> textarea, click your <strong>⚡ Fill ZenClass Quiz</strong> bookmarklet.</li>
+        <li>The script takes over: fills question 1, adds 2 extra option boxes (making 4 total), types all options, clicks the correct radio, hits Save — then repeats for every question.</li>
+        <li>When done, a confirmation popup appears. The quiz is ready to launch!</li>
+      </ol>
+      <div class="note">💡 If questions change, update them in the Question Bank tab, go to the Bookmarklet tab, and drag the new link to replace your old bookmark.</div>
+    </div>
+    <div class="card steps">
+      <div class="card-title" style="margin-bottom:1rem">Saving your question bank</div>
+      <ol>
+        <li>Use the <strong>Export</strong> button to save a .json file of your questions to your computer.</li>
+        <li>Next time you open this tool, use <strong>Import</strong> to load them back instantly.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<script>
+let questions = [];
+
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(el => el.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + t).classList.add('active');
+  if (t === 'bookmarklet') generateBookmarklet();
+}
+
+function showAddForm() {
+  document.getElementById('addForm').classList.remove('hidden');
+  document.getElementById('newQ').focus();
+}
+
+function cancelAdd() {
+  document.getElementById('addForm').classList.add('hidden');
+  resetForm();
+}
+
+function resetForm() {
+  document.getElementById('newQ').value = '';
+  document.querySelectorAll('.opt-input').forEach((el, i) => {
+    el.value = '';
+    el.placeholder = 'Option ' + ['A','B','C','D'][i];
+  });
+  document.querySelectorAll('input[name="correct"]').forEach(r => r.checked = false);
+}
+
+function saveQuestion() {
+  const text = document.getElementById('newQ').value.trim();
+  if (!text) { showStatus('Please enter a question.', true); return; }
+  const opts = Array.from(document.querySelectorAll('.opt-input')).map(i => i.value.trim());
+  const filledOpts = opts.filter(o => o);
+  if (filledOpts.length < 2) { showStatus('Add at least 2 options.', true); return; }
+  const correctRadio = document.querySelector('input[name="correct"]:checked');
+  if (!correctRadio) { showStatus('Mark the correct answer.', true); return; }
+  const correctIdx = parseInt(correctRadio.value);
+  if (!opts[correctIdx]) { showStatus('The correct option cannot be empty.', true); return; }
+
+  questions.push({ text, options: opts.filter(o => o), correctIndex: opts.slice(0, correctIdx).filter(o => o).length });
+  cancelAdd();
+  renderList();
+  showStatus('Question added!');
+}
+
+function deleteQ(i) {
+  questions.splice(i, 1);
+  renderList();
+}
+
+function renderList() {
+  const list = document.getElementById('qList');
+  const count = document.getElementById('qCount');
+  count.textContent = questions.length + ' question' + (questions.length !== 1 ? 's' : '');
+  if (!questions.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div>No questions yet. Click "+ Add Question" to start building your bank.</div>';
+    return;
+  }
+  list.innerHTML = questions.map((q, i) => `
+    <div class="q-item">
+      <div class="q-item-header">
+        <span class="q-num">Q${i+1}</span>
+        <span class="q-text" style="white-space:pre-wrap;font-family:inherit">${escHtml(q.text)}</span>
+        <div class="q-actions">
+          <button class="btn btn-danger" style="padding:4px 10px;font-size:12px" onclick="deleteQ(${i})">✕</button>
+        </div>
+      </div>
+      <div class="q-options">
+        ${q.options.map((o, j) => `
+          <div class="opt-row ${j === q.correctIndex ? 'correct' : ''}">
+            ${j === q.correctIndex ? '<span class="correct-badge">✓ CORRECT</span>' : '<span style="width:62px;flex-shrink:0"></span>'}
+            <span class="opt-text">${escHtml(o)}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showStatus(msg, isError) {
+  const bar = document.getElementById('statusBar');
+  bar.textContent = (isError ? '⚠ ' : '✓ ') + msg;
+  bar.className = 'status-bar' + (isError ? ' error' : '');
+  setTimeout(() => bar.classList.add('hidden'), 2500);
+}
+
+function generateBookmarklet() {
+  const name = document.getElementById('quizName').value || 'Class Quiz';
+  const type = document.getElementById('quizType').value;
+  const data = { name, type, questions };
+  const dataStr = JSON.stringify(data).replace(/`/g, '\\`');
+
+  const script = `
+(function(){
+  var DATA=${dataStr};
+  var delay=function(ms){return new Promise(function(r){setTimeout(r,ms);})};
+
+  // Trigger React-compatible input fill
+  var fillTA=function(el,val){
+    el.focus();
+    var p=Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value');
+    p.set.call(el,val);
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+    el.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  var fillIN=function(el,val){
+    el.focus();
+    var p=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value');
+    p.set.call(el,val);
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+    el.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  var click=function(el){
+    el.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}));
+    el.dispatchEvent(new MouseEvent('mouseup',{bubbles:true,cancelable:true}));
+    el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
+  };
+  var qa=function(sel){return Array.from(document.querySelectorAll(sel));};
+
+  // Find "Add an option" clickable div by its child <p> text
+  var findAddOptionBtn=function(){
+    return qa('p,span,div').find(function(el){
+      return el.textContent.trim()==='Add an option' && el.offsetParent!==null;
+    });
+  };
+
+  // Find "Add another question" clickable element
+  var findAddAnotherQ=function(){
+    return qa('p,span,div').find(function(el){
+      return el.textContent.trim()==='Add another question' && el.offsetParent!==null;
+    });
+  };
+
+  // Get the last visible "Ask a question" textarea (the active one after adding a new Q)
+  var getQuestionTA=function(){
+    var all=qa('textarea[placeholder="Ask a question"]');
+    return all[all.length-1]||null;
+  };
+
+  // Get option inputs: <input placeholder="Option N"> — only the visible ones
+  var getOptionInputs=function(){
+    return qa('input[placeholder^="Option"]').filter(function(i){return i.offsetParent!==null;});
+  };
+
+  // Get radio buttons: <button role="radio"> — only visible ones
+  var getRadioButtons=function(){
+    return qa('button[role="radio"]').filter(function(b){return b.offsetParent!==null;});
+  };
+
+  // Find Save button: <button> whose direct text content is "Save"
+  var getSaveBtn=function(){
+    return qa('button').find(function(b){
+      return b.textContent.trim()==='Save' && !b.disabled && b.offsetParent!==null;
+    });
+  };
+
+  async function doQuestion(qd, isFirst){
+    // For questions after the first, click "Add another question"
+    if(!isFirst){
+      var addQ=findAddAnotherQ();
+      if(!addQ){ alert('Could not find "Add another question". Stopped before question: '+qd.text); return false; }
+      click(addQ);
+      await delay(900);
+    }
+
+    // Fill question textarea
+    var ta=getQuestionTA();
+    if(!ta){ alert('Could not find "Ask a question" textarea.'); return false; }
+    fillTA(ta, qd.text);
+    await delay(400);
+
+    // Add extra options if needed (default is 2, we need qd.options.length)
+    var needed=qd.options.length;
+    for(var extra=0; extra<needed-2; extra++){
+      var addOptEl=findAddOptionBtn();
+      if(!addOptEl){ alert('Could not find "Add an option" button.'); break; }
+      click(addOptEl);
+      await delay(500);
+    }
+    await delay(300);
+
+    // Fill option inputs
+    var optInputs=getOptionInputs();
+    for(var j=0;j<needed;j++){
+      if(optInputs[j]){ fillIN(optInputs[j], qd.options[j]); await delay(200); }
+    }
+    await delay(400);
+
+    // Click the correct radio button (button[role="radio"])
+    var radios=getRadioButtons();
+    if(radios[qd.correctIndex]){
+      click(radios[qd.correctIndex]);
+      await delay(300);
+    } else {
+      alert('Could not find radio button '+qd.correctIndex+' for question: '+qd.text);
+      return false;
+    }
+
+    // Click Save
+    await delay(200);
+    var saveBtn=getSaveBtn();
+    if(!saveBtn){ alert('Could not find Save button (it may still be disabled — try slowing down).'); return false; }
+    click(saveBtn);
+    await delay(900);
+
+    return true;
+  }
+
+  async function run(){
+    var i=0;
+    try{
+      var ta=getQuestionTA();
+      if(!ta){
+        alert('Please open Polls & Quizzes → select Quiz → enter a name → click "Create Quiz" first, then click this bookmarklet.');
+        return;
+      }
+      for(i=0;i<DATA.questions.length;i++){
+        var ok=await doQuestion(DATA.questions[i], i===0);
+        if(!ok) return;
+      }
+      alert('\\u2713 Done! All '+DATA.questions.length+' questions added.');
+    }catch(e){
+      alert('Error on question '+(i+1)+': '+e.message);
+      console.error(e);
+    }
+  }
+  run();
+})();
+`.trim();
+
+  const minified = 'javascript:' + encodeURIComponent(script);
+  document.getElementById('bookmarkletLink').href = minified;
+  document.getElementById('bookmarkletCode').textContent = minified;
+}
+
+function copyBookmarklet() {
+  const code = document.getElementById('bookmarkletCode').textContent;
+  navigator.clipboard.writeText(code).then(() => alert('Copied to clipboard!'));
+}
+
+function exportQuestions() {
+  const data = {
+    quizName: document.getElementById('quizName').value,
+    quizType: document.getElementById('quizType').value,
+    questions
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'quiz-questions.json';
+  a.click();
+}
+
+function importQuestions() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (data.questions) questions = data.questions;
+        if (data.quizName) document.getElementById('quizName').value = data.quizName;
+        if (data.quizType) document.getElementById('quizType').value = data.quizType;
+        renderList();
+        showStatus('Imported ' + questions.length + ' questions!');
+      } catch(err) {
+        showStatus('Invalid JSON file.', true);
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+renderList();
+</script>
+</body>
+</html>
