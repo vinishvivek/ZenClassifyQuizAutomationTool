@@ -7,36 +7,44 @@ A browser-based tool that lets you build a question bank once and auto-fill it i
 ## The Problem
 
 Every live session on [Classify (ZenClass)](https://classify.zenclass.in), mentors have to:
-1. Open Polls & Quizzes → select Quiz → name it → Create
+1. Open `Polls & Quizzes` → select `Quiz` → name it → `Create`
 2. Manually type each question
-3. Click "Add an option" twice (default is 2, most questions need 4)
+3. Click `Add an option` twice (default is 2, most questions need 4)
 4. Type all 4 options
-5. Click the correct radio button
-6. Hit Save
-7. Click "Add another question" and repeat for every question
+5. Click the `correct` radio button
+6. Hit `Save`
+7. Click `Add another question` and repeat for every question
 
-This causes a lot of inconvenience for the mentors as they always need to copy and paste the contents of the quiz from their notepads into the zen classify portal at the beginning of the session.
-Instead of focusing on the students, the first minutes of the meeting goes into copying and pasting the quiz question.
-Because of this, the mentor usually chooses to use some external tool, thus rendering the entire zen quiz option useless due to inconvenience.
+This causes a lot of inconvenience for the mentors.
+They need to copy and paste the contents of the quiz from their notepads/text tool into the zen classify portal at the beginning of the session.
+
+Instead of focusing on the students and students questions, the first minutes of the meeting goes into copying and pasting the quiz question.
+
+Because of this, the mentor usually chooses to use some external tool, thus rendering the entire `zen quiz` option useless due to inconvenience.
+
 Another problem here is that some students may entirely choose NOT to participate in the External quiz tools due to technical complications.
+This leads to reduced student participation in the quizzes as well.
 
-This tool automates the entire manual entry process by eliminating steps 2–7 entirely for the mentor.
+The `ZenClass Quiz Automator` automates the entire manual entry process by eliminating steps 2–7 entirely for the mentor.
 
 ---
 
-## How It Works
+##  ⚙️How It Works
 
 The tool is a single HTML file you open in your browser. It has three parts:
 
-- **Question Bank**     — build and save your questions with options and correct answers marked
-- **Get Bookmarklet**   — generates a one-click JavaScript bookmarklet embedded with your questions
-- **How to Use**        — step-by-step instructions
+- **🏦 Question Bank**
+  - build and save your questions with options and correct answers marked
+- **🔖 Get Bookmarklet**
+  - generates a one-click JavaScript bookmarklet embedded with your questions
+- **📗 How to Use**
+  - — step-by-step instructions
 
 The bookmarklet runs directly in the ZenClass tab and drives the UI automatically: fills the question textarea, clicks "+ Add an option" the right number of times, fills each option, selects the correct radio button, and clicks Save — then moves to the next question.
 
 ---
 
-## Getting Started
+## 🛄 Getting Started
 
 ### 1. Download the tool
 
@@ -76,7 +84,7 @@ Then open `zenclass-quiz-tool.html` in your browser (no server needed — it's a
 
 ---
 
-## Saving Your Question Bank
+## 💾 Saving Your Question Bank
 
 Your questions live inside the bookmarklet itself, but you can also back them up:
 
@@ -92,7 +100,7 @@ Also useful for new mentors.
 
 ---
 
-## Browser Support
+## 🌐 Browser Support
 
 | Browser | Supported |
 |---|---|
@@ -104,7 +112,7 @@ Also useful for new mentors.
 
 ---
 
-## Known Limitations
+## ⚠️ Known Limitations
 
 - **Newlines in question text** display as a single line in ZenClass's quiz preview UI. This is a rendering bug on ZenClass's side — the data is stored correctly with newlines, but their `<p>` element uses `white-space: normal` which collapses them. The question text is saved correctly and students see it fine during the quiz. Reported to the ZenClass team.
 
@@ -115,7 +123,7 @@ Also useful for new mentors.
 - Currently, the tool only supports "Single Choice" quiz questions with EXACTLY 4 options
 ---
 
-## Files
+## 📁 Files
 
 ```
 zenclass-quiz-automator/
@@ -125,12 +133,24 @@ zenclass-quiz-automator/
 
 ---
 
-## Contributing
+## 👥 Contributing
 
 Found a bug or want to add features (multiple correct answers, importing from CSV, etc.)? PRs welcome. Open an issue first to discuss bigger changes.
 
 ---
+## 👤 Author
 
+**Vinish Vivek**
+
+AI Engineer | LLM Systems | Applied AI Development
+
+---
+
+## ⭐ If you found this useful
+
+Consider starring the repo — or better, fork it and build your own version 🚀
+
+---
 ## License
 
 MIT — do whatever you want with it.
